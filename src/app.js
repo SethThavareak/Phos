@@ -5,7 +5,8 @@ import {
   Scene,
   WebGPURenderer,
 } from 'three/webgpu'
-import { setupLight, updateLight } from './effect/light.js'
+import { createAscii } from './effect/ascii.js'
+import { setupLight, uLightPosition, updateLight } from './effect/light.js'
 import { createPlane } from './effect/plane.js'
 import { setupTextures } from './effect/textures.js'
 import rickyDepth from './textures/hero-depth.webp'
@@ -24,6 +25,7 @@ import zhamptMap from './textures/zhampt.webp'
 const MAX_PIXEL_RATIO = 2
 const VIEW_HEIGHT = 4
 const FADE_MS = 500 // keep in sync with the canvas transition in style.css
+const ASCII_LIGHT_EPSILON = 0.001 // world units; a smaller move skips the Seth.txt pass
 
 const people = {
   ricky: { map: rickyMap, depth: rickyDepth, focusY: 0.5, title: 'Ricky Davan — Product Designer' },
@@ -35,6 +37,7 @@ const people = {
   reggy: { map: reggyMap, depth: reggyDepth, focusY: 0, wallDepth: 0.4, title: 'Reggy — He likes drinking' },
   // focusX centres him on phones.
   seth: { map: sethMap, depth: sethDepth, focusX: 0.88, focusY: 0, wallDepth: 0.4, title: 'Seth Thavareak' },
+  'seth-ascii': { map: sethMap, depth: sethDepth, focusX: 0.88, focusY: 0, wallDepth: 0.4, title: 'Seth Thavareak — Seth.txt' },
 }
 
 function showCopy() {
@@ -63,9 +66,8 @@ renderer.setSize(innerWidth, innerHeight)
 renderer.toneMapping = AgXToneMapping
 
 document.getElementById('app').append(renderer.domElement)
+renderer.domElement.setAttribute('aria-hidden', 'true')
 await renderer.init()
-
-await setupTextures(person)
 
 const scene = new Scene()
 scene.background = new Color('#000000')
@@ -77,6 +79,9 @@ setupLight(scene)
 
 const plane = createPlane()
 scene.add(plane)
+
+// Font load runs alongside the photo decode. The atlas has to exist before the loop.
+const [, ascii] = await Promise.all([setupTextures(person), createAscii(scene, camera)])
 
 function onResize() {
   const aspect = innerWidth / innerHeight
@@ -96,20 +101,54 @@ addEventListener('resize', () => {
   onResize()
 })
 
+// Bumped on tab changes and when a photo finishes loading, so Seth.txt draws
+// even if the light itself hasn't moved.
+let asciiEpoch = 0
+let renderedEpoch = -1
+let renderedKey = ''
+const renderedLight = { x: 0, y: 0, z: 0 }
+
+function asciiFrameKey() {
+  const narrow = innerWidth < 600 ? 'n' : 'w'
+  return `${renderer.domElement.width}x${renderer.domElement.height}:${renderer.getPixelRatio()}:${narrow}`
+}
+
 renderer.setAnimationLoop((time) => {
   updateLight(time, camera)
-  renderer.render(scene, camera)
+
+  if (document.body.dataset.person !== 'seth-ascii') {
+    renderer.render(scene, camera)
+    return
+  }
+
+  const key = asciiFrameKey()
+  const { x, y, z } = uLightPosition.value
+  const dx = x - renderedLight.x
+  const dy = y - renderedLight.y
+  const dz = z - renderedLight.z
+  const still = dx * dx + dy * dy + dz * dz < ASCII_LIGHT_EPSILON * ASCII_LIGHT_EPSILON
+  if (still && key === renderedKey && asciiEpoch === renderedEpoch) return
+
+  ascii.render(renderer, camera)
+  renderedLight.x = x
+  renderedLight.y = y
+  renderedLight.z = z
+  renderedKey = key
+  renderedEpoch = asciiEpoch
 })
 
 document.body.classList.add('ready')
 
 addEventListener('hashchange', async () => {
+  asciiEpoch++
   const next = people[document.body.dataset.person]
   document.body.classList.remove('ready')
   await Promise.all([
     setupTextures(next),
     new Promise((resolve) => setTimeout(resolve, FADE_MS)),
   ])
+  // The photo on the plane just changed. Seth.txt must draw that frame even if the light is parked.
+  asciiEpoch++
   if (next === people[document.body.dataset.person]) {
     document.body.classList.add('ready')
   }

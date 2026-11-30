@@ -45,6 +45,11 @@ body {
   background-position: 88% 100%;
 }
 
+[data-person="seth-ascii"] #app {
+  background-image: url("./textures/seth.webp");
+  background-position: 88% 100%;
+}
+
 #app::after {
   content: "";
   position: absolute;
@@ -224,5 +229,66 @@ a:focus-visible {
   [data-person="zhampt"] #intro {
     top: auto;
     bottom: 96px;
+  }
+}
+
+/* Seth.txt only. Khmer stays Moulpali, at the same size as the Seth tab. */
+[data-person="seth-ascii"] #tabs,
+[data-person="seth-ascii"] #foot,
+[data-person="seth-ascii"] #intro {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+[data-person="seth-ascii"] #intro .khmer {
+  font-family: "Moulpali", serif;
+  white-space: nowrap;
+}
+
+[data-person="seth-ascii"] h1 {
+  letter-spacing: 0;
+}
+
+[data-person="seth-ascii"] .banner {
+  margin: 0 0 0.55em;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-weight: 500;
+  font-size: clamp(14px, 1.6vw, 22px);
+  line-height: 1;
+  letter-spacing: 0;
+  white-space: pre;
+  font-kerning: none;
+  font-variant-ligatures: none;
+  color: #f3ece1;
+}
+
+[data-person="seth-ascii"] .ascii-name {
+  font-weight: 400;
+  font-size: clamp(18px, 1.6vw, 24px);
+  line-height: 1.2;
+  letter-spacing: 0;
+  white-space: nowrap;
+  color: rgb(243 236 225 / 82%);
+}
+
+[data-person="seth-ascii"] .ascii-cursor {
+  margin-left: 0.12em;
+  color: #ffcb8f;
+  animation: ascii-blink 1s steps(2, end) infinite;
+}
+
+@keyframes ascii-blink {
+  from { opacity: 1; }
+  50%, to { opacity: 0; }
+}
+
+@media (max-width: 599px) {
+  [data-person="seth-ascii"] .banner {
+    font-size: 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-person="seth-ascii"] .ascii-cursor {
+    animation: none;
   }
 }
