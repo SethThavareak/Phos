@@ -241,11 +241,11 @@ a:focus-visible {
 
 [data-person="seth-ascii"] #intro .khmer {
   font-family: "Moulpali", serif;
+  white-space: nowrap;
 }
 
 [data-person="seth-ascii"] h1 {
   letter-spacing: 0;
-  white-space: normal;
 }
 
 [data-person="seth-ascii"] .banner {
