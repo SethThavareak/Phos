@@ -287,8 +287,8 @@ a:focus-visible {
   }
 
   [data-person="seth-ascii"] canvas {
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 30%, #000 90%, transparent 100%);
-    mask-image: linear-gradient(to bottom, transparent 0%, #000 30%, #000 90%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, transparent 25%, #000 40%, #000 88%, transparent 94%);
+    mask-image: linear-gradient(to bottom, transparent 0%, transparent 25%, #000 40%, #000 88%, transparent 94%);
   }
 
   .ready[data-person="seth-ascii"] #app {
