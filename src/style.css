@@ -285,6 +285,15 @@ a:focus-visible {
   [data-person="seth-ascii"] .banner {
     font-size: 11px;
   }
+
+  [data-person="seth-ascii"] canvas {
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, transparent 25%, #000 40%, #000 88%, transparent 94%);
+    mask-image: linear-gradient(to bottom, transparent 0%, transparent 25%, #000 40%, #000 88%, transparent 94%);
+  }
+
+  .ready[data-person="seth-ascii"] #app {
+    background-image: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
